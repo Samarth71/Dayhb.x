@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DayHB: a calm habit tracker</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1316"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="A weekly habit tracker with week, today and insights views. Tap a day to mark a habit done or skipped, add counts and notes, and export your history. Calm teal interface with no streaks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,wght@1,400&display=swap">
+<style>
+:root{--bg:#f2f6f5;--glow:#cfe9e5;--card:#fff;--line:#d5e0de;--ink:#10201f;--mute:#4f6361;--acc:#08786c;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1316;--glow:#17343a;--card:#12191c;--line:#283336;--ink:#f2f6f6;--mute:#9aa6a8;--acc:#27c3b0;--on:#06201d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1316;--glow:#17343a;--card:#12191c;--line:#283336;--ink:#f2f6f6;--mute:#9aa6a8;--acc:#27c3b0;--on:#06201d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(90% 60% at 0 0,var(--glow),transparent) var(--bg);color:var(--ink);font:15px/1.4 "Instrument Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 18px;display:grid;gap:29px}
+@media(min-width:900px){main{grid-template-columns:1fr 440px;align-items:start;padding-top:55px;gap:55px}header{position:sticky;top:73px}}
+.brand{display:flex;gap:11px;align-items:center;font-size:22px;font-weight:600}
+.logo{width:40px;height:40px;border-radius:11px;background:#081011;display:flex;gap:2px;align-items:end;justify-content:center;padding:11px 0}
+.logo i{width:3px;background:#27c3b0;height:40%;border-radius:2px}.logo i:nth-child(even){height:100%}
+h1{font-size:clamp(36px,5.5vw,64px);line-height:1.08;font-weight:500;letter-spacing:-.02em;margin:22px 0 18px}
+h1 em{font-family:Newsreader,serif;font-weight:400;color:var(--acc)}
+p{color:var(--mute);margin:0;font-size:18px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:146px;padding:7px 12px;transition:.2s}
+button:hover:not(:disabled){border-color:var(--acc)}button:active:not(:disabled){transform:scale(.95)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:18px}
+[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc)}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.days{color:var(--mute);font-size:12px;margin-top:12px}.days .now{color:var(--acc);font-weight:600}
+.habit{margin-top:18px}.name{border:0;padding:2px 0;font-weight:600;text-align:left;overflow-wrap:anywhere;flex:1}
+.cell{aspect-ratio:1;padding:0;border-radius:9px;min-width:0;font-weight:600}
+.cell.done{border-color:var(--c);color:#08100f}.cell.skip{background:var(--line)}.cell.today{box-shadow:0 0 0 2px var(--acc)}
+.cell.note{text-decoration:underline dotted}
+small{color:var(--mute)}
+.item{border-top:1px solid var(--line);padding:12px 0}.item input,dialog input,dialog select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px}
+.bars{display:flex;gap:7px;height:130px;align-items:end;margin:12px 0}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.bars i{display:block;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+meter{width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px}.tiles div{border:1px solid var(--line);border-radius:7px;padding:11px;overflow-wrap:anywhere}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin:11px 0 22px}.heat i{aspect-ratio:1;background:var(--acc);border-radius:2px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(360px,92vw);padding:22px}dialog::backdrop{background:#0009}
+label{display:block;margin:11px 0;color:var(--mute)}
+input[type=color]{height:42px;padding:3px}
+#toast{position:fixed;left:50%;bottom:0;transform:translateX(-50%);margin-bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:146px;white-space:nowrap}
+#toast button{color:inherit;margin-left:7px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<header>
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>DayHB</div>
+<h1>Seven days,<br>at <em>a</em> glance.</h1>
+<p>Tap what you did and get on with your day.<br>A missed day is just a blank square.</p>
+</header>
+<section class="app" aria-label="Habit tracker">
+<nav class="tabs" id="tabs"></nav>
+<div id="view" aria-live="polite">Loading your habits…</div>
+<div class="row" style="margin-top:22px">
+<button class="pri" id="add" disabled>Add habit</button>
+<button id="csv">Export CSV</button><button id="bak">Back up</button><button id="res">Restore</button>
+<input type="file" id="file" accept=".json" hidden>
+</div>
+<p style="font-size:12px;margin-top:11px" id="where"></p>
+<div class="row" style="margin-top:11px"><label for="rt" style="margin:0">Daily reminder</label><input type="time" id="rt" value="20:00" style="background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px"><button id="rn">Turn on notifications</button><button id="ics">Add to calendar</button></div>
+<p style="font-size:12px;margin-top:7px">Notifications arrive only while DayHB is open or running in the background. For a reminder when it is closed, use the calendar.</p>
+</section>
+</main>
+<dialog id="dlg" aria-label="Habit details"><form method="dialog" id="form">
+<label>Name<input id="fn" required maxlength="60" placeholder="Read 10 pages"></label>
+<label>Colour<input type="color" id="fc"></label>
+<label>Days per week<input type="number" id="fg" min="1" max="7" required></label>
+<label>Times per day (e.g. 8 glasses)<input type="number" id="ft" min="1" max="20" required></label>
+<div class="row"><button class="pri" value="save">Save habit</button><button type="button" id="cancel">Cancel</button><button type="button" id="up">Move up</button><button type="button" id="del">Delete</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>add(d,-((d.getDay()+6)%7));
+let H=[],tab='Week',off=0,ready=false,db,base,editing,queue={},pending={},undo,timer;
+const clean=h=>({id:String(h.id).replace(/[^\w-]/g,'')||'h'+Date.now(),name:String(h.name||'Habit').slice(0,60),color:/^#[0-9a-f]{6}$/i.test(h.color)?h.color:'#27c3b0',goal:Math.min(7,Math.max(1,+h.goal||7)),target:Math.min(20,Math.max(1,+h.target||1)),order:+h.order||0,log:{...h.log},notes:{...h.notes}});
+const done=(h,k)=>h.log[k]>=h.target;
+function local(){try{localStorage.daymark=JSON.stringify(H)}catch(e){toast('Could not save on this device')}}
+function write(id,h){
+ if(!db)return local();
+ pending[id]=(pending[id]||0)+1;const data=h&&JSON.parse(JSON.stringify(h));
+ queue[id]=(queue[id]||Promise.resolve()).then(()=>{const r=db.doc(base+'/'+id);return data?r.set(data):r.delete()})
+ .catch(()=>toast('Not saved. Check your connection and try again.')).finally(()=>pending[id]--)}
+function toast(msg,fn){const t=$('#toast');undo=fn;t.innerHTML=esc(msg)+(fn?'<button id="undo">Undo</button>':'');t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,4000)}
+function cell(h,d,label){
+ const k=iso(d),v=h.log[k]||0,now=k==iso(new Date()),full=done(h,k),pct=v>0?Math.min(100,v/h.target*100):0;
+ const state=v<0?'skipped':full?'done':v?v+' of '+h.target:'blank';
+ return `<button class="cell ${full?'done':''} ${v<0?'skip':''} ${now?'today':''} ${h.notes[k]?'note':''}" style="--c:${h.color};background-image:linear-gradient(to top,${h.color} ${pct}%,transparent ${pct}%)" data-h="${h.id}" data-d="${k}" data-f="${h.id}${k}" aria-label="${esc(h.name)}, ${d.toDateString()}: ${state}" ${k>iso(new Date())?'disabled':''}>${label??(v<0?'/':full?'✓':v||'')}</button>`}
+const week=(h,s)=>[0,1,2,3,4,5,6].filter(i=>done(h,iso(add(s,i)))).length;
+const score=s=>H.length?Math.round(H.reduce((a,h)=>a+Math.min(1,week(h,s)/h.goal),0)/H.length*100):0;
+function render(){
+ if(!ready)return;
+ const f=document.activeElement?.dataset?.f,t=new Date(),s=add(monday(t),off*7),fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('#tabs').innerHTML=['Week','Today','Insights'].map(x=>`<button data-tab="${x}" data-f="${x}" aria-pressed="${x==tab}">${x}</button>`).join('');
+ let o='';
+ if(!H.length)o='<p>No habits yet. Add your own, or start with three common ones.</p><br><button data-start>Add Read, Meditate and Water</button>';
+ else if(tab=='Week'){
+  o=`<div class="row sp"><b>${fmt(s)} – ${fmt(add(s,6))}</b><span class="row"><button data-w="-1" data-f="p" aria-label="Previous week">‹</button><button data-w="0">This week</button><button data-w="1" aria-label="Next week" ${off>=0?'disabled':''}>›</button></span></div><div class="g days">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n,i)=>`<span class="${iso(add(s,i))==iso(t)?'now':''}">${n}</span>`).join('')}</div>`
+  +H.map(h=>`<div class="habit"><div class="row sp" style="flex-wrap:nowrap"><button class="name" data-edit="${h.id}" data-f="e${h.id}"><span style="color:${h.color}">●</span> ${esc(h.name)}</button><small>${week(h,s)}/${h.goal}</small></div><div class="g">${[0,1,2,3,4,5,6].map(i=>cell(h,add(s,i))).join('')}</div></div>`).join('')}
+ else if(tab=='Today'){
+  const k=iso(t);o=`<b>${H.filter(h=>done(h,k)).length} of ${H.length} done today</b>`+H.map(h=>`<div class="item"><div class="row" style="flex-wrap:nowrap"><span style="width:44px;flex:none;display:grid">${cell(h,t)}</span><button class="name" data-edit="${h.id}">${esc(h.name)}</button></div><input data-note="${h.id}" aria-label="Note for ${esc(h.name)}" placeholder="Add a note" maxlength="200" value="${esc(h.notes[k]||'')}" style="margin-top:7px"></div>`).join('')}
+ else{
+  o=insights(t)+'<b>Weekly goals met, last 8 weeks</b><div class="bars">'+[7,6,5,4,3,2,1,0].map(n=>{const w=add(monday(t),-7*n),p=score(w);return `<div>${p}%<i style="height:${p}px"></i>${w.getDate()}/${w.getMonth()+1}</div>`}).join('')+'</div><b>Days done, last 28</b>'+H.map(h=>{let n=0;for(let i=0;i<28;i++)n+=done(h,iso(add(t,-i)));return `<div class="item"><div class="row sp"><span>${esc(h.name)}</span><small>${n} days</small></div><meter max="28" value="${n}" aria-label="${n} of 28"></meter></div>`}).join('')}
+ $('#view').innerHTML=o;
+ if(f)document.querySelector(`[data-f="${f}"]`)?.focus();
+}
+function insights(t){
+ const n=k=>H.filter(h=>done(h,k)).length,days=[...Array(84)].map((_,i)=>add(monday(t),i-77)),wd=[0,0,0,0,0,0,0];
+ days.forEach(d=>wd[(d.getDay()+6)%7]+=n(iso(d)));
+ if(!wd.some(x=>x))return '<p>Mark a few days to see your insights.</p><br>';
+ const names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],month=h=>[...Array(28)].filter((_,i)=>done(h,iso(add(t,-i)))).length/(h.goal*4),r=[...H].sort((a,b)=>month(b)-month(a)),now=score(monday(t)),last=score(add(monday(t),-7));
+ return `<div class="tiles">${[['This week so far',now+'%'],['Last week',last+'%'],['Best day',names[wd.indexOf(Math.max(...wd))]],['Quietest day',names[wd.indexOf(Math.min(...wd))]],['Strongest habit',esc(r[0].name)],['Needs attention',r.length>1?esc(r[r.length-1].name):'Add more habits']].map(x=>`<div><small>${x[0]}</small><br><b>${x[1]}</b></div>`).join('')}</div><b>Last 12 weeks</b><div class="heat">${days.map(d=>{const k=iso(d),v=n(k);return `<i title="${d.toDateString()}: ${v} done" style="opacity:${d>t?0:.12+.88*v/H.length}"></i>`}).join('')}</div>`}
+function party(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<36;i++){const e=document.createElement('i');e.style.cssText=`position:fixed;left:50%;top:45%;width:8px;height:8px;border-radius:2px;pointer-events:none;background:${H[i%H.length].color}`;document.body.append(e);
+  e.animate([{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*340}px,${(Math.random()-.4)*340}px) rotate(360deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>e.remove()}}
+function open(h){editing=h;$('#fn').value=h?.name||'';$('#fc').value=h?.color||'#27c3b0';$('#fg').value=h?.goal||5;$('#ft').value=h?.target||1;$('#del').hidden=$('#up').hidden=!h;$('#del').textContent='Delete';$('#dlg').showModal()}
+function put(h){H.push(h);write(h.id,h)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,h=H.find(x=>x.id==(d.h||d.edit));
+ if(d.tab)tab=d.tab;
+ else if(d.w!==undefined)off=+d.w?Math.min(0,off+ +d.w):0;
+ else if(d.h&&h){const v=h.log[d.d]||0,n=v<0?0:v>=h.target?-1:v+1;n?h.log[d.d]=n:delete h.log[d.d];write(h.id,h);toast(n<0?'Skipped':n?'Marked':'Cleared',()=>{v?h.log[d.d]=v:delete h.log[d.d];write(h.id,h)})}
+ else if(d.edit)return open(h);
+ else if(d.start!==undefined)[['Read','#a873e0',5,1],['Meditate','#2fae7e',5,1],['Water','#4a9fe0',7,8]].forEach((a,i)=>put(clean({id:'h'+Date.now()+i,name:a[0],color:a[1],goal:a[2],target:a[3],order:i})));
+ else if(b.id=='undo'){undo?.();$('#toast').hidden=true}
+ else return;
+ render();anim(d)});
+function anim(d){
+ if(d.h&&d.d==iso(new Date())&&H.length&&H.every(h=>done(h,d.d)))party();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(d.h)document.querySelector(`[data-f="${d.h}${d.d}"]`)?.animate([{transform:'scale(.6)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});
+ if(d.tab||d.w!==undefined){$('#view').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250});document.querySelectorAll('.bars i').forEach(i=>i.animate([{height:0},{height:i.style.height}],{duration:600,easing:'ease-out'}))}}
+document.addEventListener('change',e=>{const h=H.find(x=>x.id==e.target.dataset.note);if(h){const k=iso(new Date());e.target.value?h.notes[k]=e.target.value:delete h.notes[k];write(h.id,h);toast('Note saved')}});
+$('#add').onclick=()=>open();$('#cancel').onclick=()=>$('#dlg').close();
+$('#form').onsubmit=()=>{const v={name:$('#fn').value.trim()||'Habit',color:$('#fc').value,goal:+$('#fg').value,target:+$('#ft').value};
+ if(editing){const h=H.find(x=>x.id==editing.id);if(h){Object.assign(h,v);write(h.id,h)}}else put(clean({...v,id:'h'+Date.now(),order:Date.now()}));setTimeout(render)};
+$('#del').onclick=e=>{if(e.target.textContent=='Delete')return e.target.textContent='Confirm delete';const h=H.find(x=>x.id==editing.id);H=H.filter(x=>x!=h);write(editing.id,null);$('#dlg').close();render();if(h)toast('Habit deleted',()=>{put(h);render()})};
+$('#up').onclick=()=>{const i=H.findIndex(x=>x.id==editing.id);if(i>0){[H[i-1],H[i]]=[H[i],H[i-1]];H.forEach((h,n)=>{h.order=n;write(h.id,h)})}$('#dlg').close();render()};
+async function save(filename,data){
+ try{const d=await window.claude?.use('downloads');if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}catch(e){toast('Download was not completed')}}
+$('#csv').onclick=()=>save('dayhb.csv','habit,date,value,note\n'+H.flatMap(h=>[...new Set([...Object.keys(h.log),...Object.keys(h.notes)])].sort().map(k=>[h.name,k,h.log[k]<0?'skipped':h.log[k]||0,h.notes[k]||''].map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(','))).join('\n'));
+$('#bak').onclick=()=>save('dayhb-backup.json',JSON.stringify(H));
+$('#res').onclick=()=>ready&&$('#file').click();
+$('#file').onchange=async e=>{try{for(const h of JSON.parse(await e.target.files[0].text()).map(clean)){H=H.filter(x=>x.id!=h.id);put(h)}render();toast('Backup restored')}catch(x){toast('That file is not a DayHB backup')}e.target.value=''};
+function start(msg){ready=true;$('#add').disabled=false;$('#where').textContent=msg;if(!document.activeElement?.dataset?.note)render()}
+(async()=>{
+ try{const c=window.claude,[d,u]=c?await Promise.all([c.use('db'),c.use('user')]):[];
+  const id=u&&await u.id();
+  if(d&&id){db=d;base='data/users/'+id;
+   const slow=setTimeout(()=>{if(!ready)$('#view').textContent='Your habits are taking a while to load. Check your connection, then reopen the page.'},10000);
+   db.collection(base).onSnapshot(s=>{if(!ready&&s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(slow);
+    const next=s.docs.map(x=>clean(x.data())).filter(h=>!pending[h.id]);
+    H=[...next,...H.filter(h=>pending[h.id])].sort((a,b)=>a.order-b.order);start('Saved privately to your account.')},
+    ()=>{ready=false;$('#add').disabled=true;$('#view').textContent='Could not load your habits. Reopen the page to try again.'});
+   return}
+ }catch(e){}
+ try{H=JSON.parse(localStorage.daymark||'[]').map(clean)}catch(e){}
+ start('Saved in this browser only.')
+})();
+</script><script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const get=k=>{try{return localStorage[k]}catch(e){}},set=(k,v)=>{try{localStorage[k]=v}catch(e){}};
+$('#rt').value=get('rt')||'20:00';
+const label=()=>$('#rn').textContent=get('ron')=='1'?'Turn off notifications':'Turn on notifications';label();
+$('#rt').onchange=e=>{set('rt',e.target.value||'20:00');set('sent','')};
+$('#rn').onclick=async()=>{
+ if(get('ron')=='1')set('ron','0');
+ else{if(!('Notification' in window))return toast('This browser has no notifications. Use the calendar.');
+  if(await Notification.requestPermission()!='granted')return toast('Allow notifications in browser settings');
+  set('ron','1');toast('Reminder is on')}
+ label()};
+async function check(){
+ const n=new Date(),k=iso(n),hm=n.toTimeString().slice(0,5),left=H.filter(h=>!done(h,k)&&!(h.log[k]<0)).length;
+ if(get('ron')!='1'||get('sent')==k||hm<$('#rt').value||!left||window.Notification?.permission!='granted')return;
+ set('sent',k);
+ (await navigator.serviceWorker.ready).showNotification('DayHB',{body:left+' habit(s) left to mark today',icon:'icon-192.png',tag:'daily'})}
+setInterval(check,30000);document.addEventListener('visibilitychange',check);
+$('#ics').onclick=()=>{const d=iso(new Date()).replace(/-/g,''),t=($('#rt').value||'20:00').replace(':','')+'00';
+ save('dayhb-reminder.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DayHB//EN','BEGIN:VEVENT','UID:daymark-'+Date.now()+'@daymark','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+d+'T'+t,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Mark your habits in DayHB','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:DayHB reminder','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))};
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="sync.js"></script></body></html>
